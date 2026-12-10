@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trouve le Vilain — Les Olympiens & Hercule</title>
+  <!-- Chargement de Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Polices mythologie grecque (Cinzel) et corps de texte moderne (Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            display: ['Cinzel', 'Georgia', 'serif'],
+          },
+          colors: {
+            olympus: {
+              950: '#070914',
+              900: '#0e1326',
+              800: '#161e3a',
+            },
+            helios: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#d97706',
+            },
+            hadesFlame: {
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              violet: '#8b5cf6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Animation douce des flammes bleues d'Hadès et étincelles dorées de l'Olympe */
+    @keyframes olympusAscend {
+      0% {
+        transform: translateY(108vh) translateX(0) scale(0.8);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.75;
+      }
+      82% {
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateY(-12vh) translateX(18px) scale(1.18);
+        opacity: 0;
+      }
+    }
+
+    @keyframes hadesFlameDance {
+      0%, 100% {
+        transform: scaleY(1) skewX(0deg) translateY(0);
+      }
+      35% {
+        transform: scaleY(1.05) skewX(-1.5deg) translateY(-1.5px);
+      }
+      70% {
+        transform: scaleY(0.98) skewX(1.5deg) translateY(-0.5px);
+      }
+    }
+
+    .olympus-particle {
+      position: fixed;
+      bottom: -14px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 1;
+      animation: olympusAscend linear infinite;
+    }
+
+    .hades-flame-crest {
+      transform-origin: 85px 66px;
+      animation: hadesFlameDance 2.6s ease-in-out infinite;
+    }
+
+    /* Respect strict des préférences de mouvement réduit */
+    @media (prefers-reduced-motion: reduce) {
+      .olympus-particle,
+      .hades-flame-crest,
+      .animate-ping,
+      .animate-pulse {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-olympus-950 text-slate-100 font-sans antialiased min-h-screen overflow-x-hidden relative selection:bg-helios-400 selection:text-olympus-950">
+
+  <!-- Arrière-plan crépusculaire de l'Olympe et des Enfers -->
+  <div aria-hidden="true" class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_at_top,_#1e1b4b_0%,_#0d1326_48%,_#070914_85%)]"></div>
+  <div aria-hidden="true" class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(circle_at_bottom_left,_rgba(34,211,238,0.14)_0%,_transparent_55%)]"></div>
+  <div aria-hidden="true" class="fixed inset-0 pointer-events-none z-0 bg-[radial-gradient(circle_at_top_right,_rgba(251,191,36,0.11)_0%,_transparent_52%)]"></div>
+
+  <!-- Colonnes dorées stylisées de temple grec en arrière-plan -->
+  <div aria-hidden="true" class="fixed inset-y-0 left-2 sm:left-6 w-6 sm:w-10 pointer-events-none z-0 opacity-[0.06] flex justify-between">
+    <span class="w-1.5 h-full bg-gradient-to-b from-helios-300 via-helios-400 to-transparent rounded-full"></span>
+    <span class="w-1.5 h-full bg-gradient-to-b from-helios-300 via-helios-400 to-transparent rounded-full"></span>
+  </div>
+  <div aria-hidden="true" class="fixed inset-y-0 right-2 sm:right-6 w-6 sm:w-10 pointer-events-none z-0 opacity-[0.06] flex justify-between">
+    <span class="w-1.5 h-full bg-gradient-to-b from-helios-300 via-helios-400 to-transparent rounded-full"></span>
+    <span class="w-1.5 h-full bg-gradient-to-b from-helios-300 via-helios-400 to-transparent rounded-full"></span>
+  </div>
+
+  <!-- Conteneur des particules/flammes bleues et étincelles dorées -->
+  <div id="olympus-particles-container" aria-hidden="true" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+  <!-- Conteneur principal mobile-first -->
+  <div class="relative z-10 max-w-lg mx-auto px-4 py-6 sm:py-10 flex flex-col gap-5">
+
+    <!-- Badge / bandeau d'alerte -->
+    <header class="rounded-2xl bg-olympus-900/90 backdrop-blur-md border border-helios-400/35 p-3.5 shadow-[0_0_25px_rgba(251,191,36,0.12)]">
+      <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs font-display tracking-wider uppercase">
+        <div class="flex items-center gap-2 text-helios-300 font-bold">
+          <span class="relative flex h-2.5 w-2.5 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-hadesFlame-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-hadesFlame-400"></span>
+          </span>
+          <span>TRANSMISSION DU MONT OLYMPE • HERCULE &amp; LES OLYMPIENS</span>
+        </div>
+      </div>
+      <div class="mt-2 pt-2 border-t border-slate-800/90 flex items-center justify-between text-[11px] text-slate-400">
+        <span class="font-display tracking-wider text-helios-400/90">SANCTUAIRE D'OLYMPIE</span>
+        <span class="text-hadesFlame-300 font-semibold">● FLAMMES DES ENFERS DÉTECTÉES</span>
+      </div>
+    </header>
+
+    <!-- Corps principal -->
+    <main class="flex flex-col gap-5">
+      <!-- Carte Héro : Médaillon d'or grec avec Hadès façon dessin animé & Briefing -->
+      <section class="rounded-3xl bg-gradient-to-b from-olympus-900/95 to-olympus-900/85 backdrop-blur-md border border-helios-400/40 p-6 text-center shadow-[0_14px_42px_rgba(0,0,0,0.8)] relative overflow-hidden">
+        <!-- Liseré lumineux doré de l'Olympe et bleu cyan des Enfers -->
+        <div aria-hidden="true" class="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-helios-400 via-hadesFlame-400 to-helios-400"></div>
+
+        <!-- Illustration SVG sur mesure : Médaillon doré grec avec motifs de grecques, éclair d'Olympe et portrait expressif d'Hadès façon dessin animé -->
+        <div class="mx-auto mb-4 w-40 h-40 rounded-3xl bg-gradient-to-b from-[#171d38] to-olympus-950 border border-helios-400/60 flex items-center justify-center shadow-[0_0_36px_rgba(34,211,238,0.28)] relative">
+          <svg viewBox="0 0 170 170" class="w-36 h-36" aria-label="Médaillon doré grec illustrant Hadès du dessin animé avec sa haute chevelure de flammes bleu électrique, son visage anguleux gris-bleu, ses grands yeux jaunes, son sourire sardonique et sa toge à agrafe crâne">
+            <defs>
+              <!-- Aura bleue des Enfers -->
+              <radialGradient id="hadesUnderworldAura" cx="50%" cy="46%" r="50%">
+                <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.38" />
+                <stop offset="58%" stop-color="#0284c7" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#070914" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- Dégradé or olympien -->
+              <linearGradient id="greekMedallionGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="45%" stop-color="#fbbf24" />
+                <stop offset="100%" stop-color="#b45309" />
+              </linearGradient>
+
+              <!-- Dégradé flammes bleu électrique / cyan d'Hadès -->
+              <linearGradient id="hadesElectricHair" x1="50%" y1="100%" x2="50%" y2="0%">
+                <stop offset="0%" stop-color="#0284c7" />
+                <stop offset="45%" stop-color="#06b6d4" />
+                <stop offset="80%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#e0f2fe" />
+              </linearGradient>
+
+              <!-- Reflet intérieur clair des flammes -->
+              <linearGradient id="hadesInnerFlame" x1="50%" y1="100%" x2="50%" y2="0%">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="70%" stop-color="#a5f3fc" />
+                <stop offset="100%" stop-color="#ffffff" />
+              </linearGradient>
+
+              <!-- Peau gris-bleu pâle caractéristique d'Hadès -->
+              <linearGradient id="hadesPaleSkin" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b8c9d9" />
+                <stop offset="55%" stop-color="#94a8bc" />
+                <stop offset="100%" stop-color="#6b8096" />
+              </linearGradient>
+
+              <!-- Toge sombre des Enfers -->
+              <linearGradient id="hadesDarkToga" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1e2235" />
+                <stop offset="100%" stop-color="#0a0d18" />
+              </linearGradient>
+
+              <!-- Masque circulaire intérieur du médaillon -->
+              <clipPath id="medallionInnerClip">
+                <circle cx="85" cy="92" r="54" />
+              </clipPath>
+            </defs>
+
+            <!-- Halo lumineux derrière le médaillon -->
+            <circle cx="85" cy="90" r="78" fill="url(#hadesUnderworldAura)" />
+
+            <!-- Éclair d'Olympe doré à droite du médaillon -->
+            <polygon
+              points="146,24 131,52 143,52 127,82 153,46 141,46"
+              fill="url(#greekMedallionGold)"
+              stroke="#fef08a"
+              stroke-width="1"
+              stroke-linejoin="round"
+            />
+
+            <!-- Couronne extérieure du médaillon doré grec -->
+            <circle cx="85" cy="92" r="64" fill="#090d1c" stroke="url(#greekMedallionGold)" stroke-width="3.5" />
+            <!-- Anneau de frise grecque / méandres stylisés -->
+            <circle
+              cx="85"
+              cy="92"
+              r="59"
+              fill="none"
+              stroke="#fbbf24"
+              stroke-width="2.2"
+              stroke-dasharray="6 3 2 3"
+              opacity="0.88"
+            />
+            <!-- Cercle intérieur fin -->
+            <circle cx="85" cy="92" r="54" fill="#080c1a" stroke="#38bdf8" stroke-width="1.3" />
+
+            <!-- Motifs de grecques / méandres géométriques cardinaux sur la bordure -->
+            <path d="M81 29 H89 V33 H84 V31" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="square" />
+            <path d="M81 155 H89 V151 H84 V153" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="square" />
+            <path d="M22 88 V96 H26 V91 H24" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="square" />
+            <path d="M148 88 V96 H144 V91 H146" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="square" />
+
+            <!-- Fond sombre intérieur clipsé dans le médaillon -->
+            <g clip-path="url(#medallionInnerClip)">
+              <!-- Lueur bleue des Enfers derrière la tête -->
+              <circle cx="85" cy="84" r="46" fill="url(#hadesUnderworldAura)" />
+
+              <!-- Toge sombre des Enfers à col haut asymétrique -->
+              <path
+                d="M36 148 L45 123 L66 116 L85 128 L104 116 L125 123 L134 148 Z"
+                fill="url(#hadesDarkToga)"
+                stroke="#475569"
+                stroke-width="1.4"
+              />
+              <!-- Revers hauts dramatiques du col de toge -->
+              <polygon points="56,118 68,113 77,131 61,134" fill="#111629" stroke="#64748b" stroke-width="1.1" />
+              <polygon points="114,118 102,113 93,131 109,134" fill="#111629" stroke="#64748b" stroke-width="1.1" />
+              <!-- Drapé central sombre -->
+              <path d="M72 126 L85 148 L98 126 Z" fill="#060811" />
+
+              <!-- Agrafe emblématique en forme de crâne stylisé au centre du col -->
+              <g transform="translate(85, 129)">
+                <ellipse cx="0" cy="-1.5" rx="5.5" ry="4.5" fill="#cbd5e1" stroke="#38bdf8" stroke-width="1" />
+                <rect x="-3" y="1.5" width="6" height="3.2" rx="1" fill="#cbd5e1" />
+                <circle cx="-2" cy="-1.8" r="1.2" fill="#090d1c" />
+                <circle cx="2" cy="-1.8" r="1.2" fill="#090d1c" />
+                <line x1="-1.2" y1="2.2" x2="-1.2" y2="4.4" stroke="#090d1c" stroke-width="0.8" />
+                <line x1="1.2" y1="2.2" x2="1.2" y2="4.4" stroke="#090d1c" stroke-width="0.8" />
+              </g>
+
+              <!-- Cou long et mince d'Hadès -->
+              <path d="M77 104 L76 122 L94 122 L93 104 Z" fill="url(#hadesPaleSkin)" />
+            </g>
+
+            <!-- Haute chevelure de flammes bleu électrique/cyan dépassant majestueusement au-dessus du médaillon -->
+            <g class="hades-flame-crest">
+              <!-- Masse principale des flammes bleues ondulantes -->
+              <path
+                d="M59 69
+                   C47 57, 49 38, 60 30
+                   C57 20, 66 11, 73 18
+                   C75 6, 87 3, 90 14
+                   C96 5, 107 9, 105 22
+                   C115 18, 122 29, 115 41
+                   C123 48, 120 62, 111 69
+                   C105 58, 97 53, 85 53
+                   C73 53, 65 58, 59 69 Z"
+                fill="url(#hadesElectricHair)"
+                stroke="#bae6fd"
+                stroke-width="1.3"
+                stroke-linejoin="round"
+              />
+              <!-- Cœur incandescent cyan clair / blanc glacé des flammes -->
+              <path
+                d="M67 60
+                   C61 49, 65 36, 73 31
+                   C74 21, 83 17, 86 25
+                   C91 18, 99 22, 97 32
+                   C104 37, 105 49, 99 60
+                   C94 53, 89 51, 85 51
+                   C80 51, 73 53, 67 60 Z"
+                fill="url(#hadesInnerFlame)"
+                opacity="0.85"
+              />
+              <!-- Flammèches latérales dynamiques -->
+              <path d="M56 54 Q46 44 52 35" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M114 53 Q124 43 118 34" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+
+            <!-- Oreilles pointues stylisées -->
+            <path d="M62 74 L56 71 L61 83 Z" fill="#8fa4b8" stroke="#475569" stroke-width="1" />
+            <path d="M108 74 L114 71 L109 83 Z" fill="#8fa4b8" stroke="#475569" stroke-width="1" />
+
+            <!-- Visage très allongé, anguleux, pommettes saillantes et menton pointu caractéristique -->
+            <path
+              d="M62 63
+                 C62 52, 108 52, 108 63
+                 L107 79
+                 L101 92
+                 L91 108
+                 Q85 114 79 108
+                 L69 92
+                 L63 79 Z"
+              fill="url(#hadesPaleSkin)"
+              stroke="#dbeafe"
+              stroke-width="1.2"
+              stroke-linejoin="round"
+            />
+
+            <!-- Ombre sous les pommettes anguleuses -->
+            <path d="M66 84 L73 94" stroke="#5b7085" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+            <path d="M104 84 L97 94" stroke="#5b7085" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+
+            <!-- Sourcils noirs très arqués et expressifs (un relevé malicieusement) -->
+            <path d="M66 67 Q73 61 81 69" fill="none" stroke="#090d16" stroke-width="2.7" stroke-linecap="round" />
+            <path d="M89 69 Q97 58 105 64" fill="none" stroke="#090d16" stroke-width="2.7" stroke-linecap="round" />
+
+            <!-- Grands yeux jaunes perçants en amande -->
+            <path d="M67 73 Q74 68 81 73 Q74 78 67 73 Z" fill="#fef08a" stroke="#090d16" stroke-width="1.4" />
+            <path d="M89 73 Q96 68 103 73 Q96 78 89 73 Z" fill="#fef08a" stroke="#090d16" stroke-width="1.4" />
+            <!-- Pupilles sombres perçantes -->
+            <circle cx="74.5" cy="73" r="2.1" fill="#090d16" />
+            <circle cx="95.5" cy="73" r="2.1" fill="#090d16" />
+            <!-- Petits reflets blancs dans les yeux -->
+            <circle cx="73.8" cy="72.2" r="0.7" fill="#ffffff" />
+            <circle cx="94.8" cy="72.2" r="0.7" fill="#ffffff" />
+
+            <!-- Nez long, fin et crochu typique du personnage -->
+            <path
+              d="M85 71 L82.5 84 L87.5 85.5"
+              fill="none"
+              stroke="#334155"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Sourire narquois / sardonique asymétrique -->
+            <path
+              d="M72 93 Q84 98 99 88"
+              fill="none"
+              stroke="#090d16"
+              stroke-width="2.3"
+              stroke-linecap="round"
+            />
+            <!-- Pli du coin de bouche relevé -->
+            <path d="M97 86 Q100 88 99 91" fill="none" stroke="#090d16" stroke-width="1.6" stroke-linecap="round" />
+            <!-- Fossette / pli du menton pointu -->
+            <path d="M82 103 Q85 105 88 103" fill="none" stroke="#475569" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <p class="font-display text-xs sm:text-sm font-bold tracking-[0.18em] uppercase text-helios-300 mb-1">
+          Table des Olympiens — Contre Hadès
+        </p>
+
+        <h1 class="font-display text-3xl sm:text-4xl font-black tracking-wider text-white leading-tight">
+          TROUVE LE <span class="text-helios-400 drop-shadow-[0_0_14px_rgba(251,191,36,0.45)]">VILAIN</span>
+        </h1>
+
+        <!-- Briefing narratif immersif -->
+        <div class="mt-5 rounded-2xl bg-olympus-950/85 border border-slate-800 p-4 text-left">
+          <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+            Vous rejoignez <strong class="text-helios-300 font-semibold">Hercule</strong> et les
+            <strong class="text-white font-semibold">Olympiens</strong> au cœur d’une épreuve cruciale :
+            <strong class="text-hadesFlame-300 font-semibold">Hadès</strong>, le maître des Enfers, s’est infiltré parmi vous sous un déguisement trompeur.
+            Restez lucides, unissez votre force et démasquez-le afin de l’éliminer avant qu’il ne fasse basculer le destin de l’Olympe !
+          </p>
+        </div>
+      </section>
+
+      <!-- Trois cartes numérotées (01, 02, 03) -->
+      <section aria-labelledby="objectifs-title" class="flex flex-col gap-3">
+        <div class="flex items-center gap-2 px-1">
+          <span class="h-2 w-2 rounded-full bg-helios-400"></span>
+          <h2 id="objectifs-title" class="font-display text-xs sm:text-sm font-bold tracking-[0.18em] uppercase text-helios-300">
+            Conseil de l'Olympe • Vos 3 Directives
+          </h2>
+        </div>
+
+        <!-- Carte 01 -->
+        <article class="rounded-2xl bg-olympus-900/90 border border-slate-800 hover:border-hadesFlame-400/50 transition-colors p-4 flex items-start gap-3.5 shadow-lg">
+          <div class="shrink-0 w-12 h-12 rounded-xl bg-hadesFlame-500/15 border border-hadesFlame-400/40 flex flex-col items-center justify-center text-hadesFlame-300">
+            <span class="font-display text-xs font-black leading-none text-helios-300 mb-1">01</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-white">
+              Guettez chaque faux-pas
+            </h3>
+            <p class="mt-1 text-sm text-slate-300 leading-relaxed">
+              Observez tout comportement suspect, mensonge ou rire un peu trop charmeur autour de la table.
+            </p>
+          </div>
+        </article>
+
+        <!-- Carte 02 -->
+        <article class="rounded-2xl bg-olympus-900/90 border border-slate-800 hover:border-helios-400/50 transition-colors p-4 flex items-start gap-3.5 shadow-lg">
+          <div class="shrink-0 w-12 h-12 rounded-xl bg-helios-400/15 border border-helios-400/40 flex flex-col items-center justify-center text-helios-300">
+            <span class="font-display text-xs font-black leading-none text-hadesFlame-300 mb-1">02</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-white">
+              Serrez-vous les coudes
+            </h3>
+            <p class="mt-1 text-sm text-slate-300 leading-relaxed">
+              Croisez les indices, entraidez-vous et restez solidaires comme les Olympiens face aux ruses d’Hadès.
+            </p>
+          </div>
+        </article>
+
+        <!-- Carte 03 -->
+        <article class="rounded-2xl bg-olympus-900/90 border border-slate-800 hover:border-hadesFlame-400/50 transition-colors p-4 flex items-start gap-3.5 shadow-lg">
+          <div class="shrink-0 w-12 h-12 rounded-xl bg-hadesFlame-500/15 border border-hadesFlame-400/40 flex flex-col items-center justify-center text-hadesFlame-300">
+            <span class="font-display text-xs font-black leading-none text-helios-300 mb-1">03</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-white">
+              Démasquez et éliminez Hadès
+            </h3>
+            <p class="mt-1 text-sm text-slate-300 leading-relaxed">
+              Rassemblez vos soupçons pour faire tomber le maître des Enfers avant qu’il ne l’emporte.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Encart d'alerte rouge/orange bien visible -->
+      <aside role="alert" class="rounded-2xl bg-gradient-to-br from-red-950/90 via-orange-950/75 to-olympus-950 border-2 border-red-500/85 p-4 sm:p-5 shadow-[0_0_30px_rgba(239,68,68,0.28)]">
+        <div class="flex items-center gap-2.5 text-orange-400 mb-2">
+          <svg class="w-5 h-5 shrink-0 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+          <span class="font-display text-xs sm:text-sm font-extrabold tracking-wider uppercase text-red-300">
+            ATTENTION : RÈGLE INTER-TABLES
+          </span>
+        </div>
+        <p class="text-sm sm:text-base text-orange-50 leading-relaxed font-medium">
+          <strong class="text-white underline decoration-red-500 decoration-2 underline-offset-4">ATTENTION : Ne collaborez pas avec les autres tables !</strong>
+          S’ils ne trouvent pas leur vilain, vous aurez un <strong class="text-helios-300">avantage</strong> pour la suite du jeu.
+        </p>
+      </aside>
+
+      <!-- Bouton interactif "Prêt pour l'Olympe" -->
+      <div class="pt-1 pb-4 flex flex-col items-center gap-3">
+        <button
+          id="olympusReadyBtn"
+          type="button"
+          class="w-full py-4 px-5 rounded-2xl font-display text-xs sm:text-sm font-bold tracking-wider uppercase text-olympus-950 bg-gradient-to-r from-helios-300 via-helios-400 to-amber-300 hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_0_25px_rgba(251,191,36,0.42)] cursor-pointer"
+        >
+          Prêt pour l'Olympe
+        </button>
+
+        <!-- Message de confirmation de mission -->
+        <div
+          id="olympusConfirmBox"
+          role="status"
+          aria-live="polite"
+          class="hidden w-full rounded-2xl bg-hadesFlame-400/15 border border-hadesFlame-300/60 px-4 py-3.5 text-center text-sm font-semibold text-hadesFlame-300 shadow-[0_0_25px_rgba(34,211,238,0.28)] transition-all"
+        >
+          ⚡ Mission confirmée — Les Olympiens et Hercule comptent sur votre clairvoyance !
+        </div>
+      </div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="text-center text-[11px] text-slate-500 pb-2 font-display tracking-wider">
+      MONT OLYMPE • GARDEZ L'ŒIL OUVERT FACE AUX ENFERS
+    </footer>
+  </div>
+
+  <!-- Script pour les particules/flammes et l'effet de validation du bouton -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Génération de flammes bleues d'Hadès et d'étincelles dorées de l'Olympe
+      try {
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const particlesContainer = document.getElementById('olympus-particles-container');
+
+        if (particlesContainer && !prefersReducedMotion) {
+          const particleCount = 26;
+          for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('span');
+            particle.className = 'olympus-particle';
+            const size = (Math.random() * 3.6 + 1.8).toFixed(1);
+            const left = (Math.random() * 100).toFixed(1);
+            const duration = (Math.random() * 9.5 + 7.5).toFixed(1);
+            const delay = (Math.random() * -15).toFixed(1);
+            const isGoldSpark = i % 3 === 0;
+
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${left}%`;
+            particle.style.animationDuration = `${duration}s`;
+            particle.style.animationDelay = `${delay}s`;
+            particle.style.backgroundColor = isGoldSpark
+              ? 'rgba(251, 191, 36, 0.65)'
+              : 'rgba(34, 211, 238, 0.62)';
+            particle.style.boxShadow = isGoldSpark
+              ? '0 0 10px rgba(251, 191, 36, 0.55)'
+              : '0 0 10px rgba(34, 211, 238, 0.6)';
+            particlesContainer.appendChild(particle);
+          }
+        }
+      } catch (err) {
+        console.error('Erreur lors de la création des particules :', err);
+      }
+
+      // 2. Interaction du bouton "Prêt pour l'Olympe"
+      const readyBtn = document.getElementById('olympusReadyBtn');
+      const confirmBox = document.getElementById('olympusConfirmBox');
+
+      if (readyBtn && confirmBox) {
+        readyBtn.addEventListener('click', () => {
+          try {
+            confirmBox.classList.remove('hidden');
+            confirmBox.classList.add('ring-2', 'ring-helios-400/60');
+
+            readyBtn.textContent = "Prêt pour l'Olympe ✓";
+            readyBtn.classList.remove(
+              'bg-gradient-to-r',
+              'from-helios-300',
+              'via-helios-400',
+              'to-amber-300',
+              'text-olympus-950',
+              'shadow-[0_0_25px_rgba(251,191,36,0.42)]'
+            );
+            readyBtn.classList.add(
+              'bg-olympus-800',
+              'text-helios-300',
+              'border',
+              'border-helios-400/70',
+              'shadow-[0_0_25px_rgba(34,211,238,0.35)]'
+            );
+          } catch (error) {
+            console.error('Erreur lors de la validation de la mission :', error);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
